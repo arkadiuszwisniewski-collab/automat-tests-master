@@ -1,0 +1,4 @@
+{
+  "smoke": ["united-kingdom", "cambodia"],
+  "regression": ["australia"]
+}

@@ -1,0 +1,26 @@
+ENV=tst
+EGYPT: https://visa-for-egypt.com.local/
+VIETNAM: https://e-visa-vietnam.com.local/
+KENYA: https://evisa-kenya.com.local/
+AUSTRALIA: https://etaaustraliaonline.com.local/
+CANADA: https://etacanadaonline.com.local/
+CAMBODIA: https://go-cambodia-online.com.local/
+INDIA: https://visa-to-india.com.local/
+SRILANKA: https://visa-sri-lanka.com.local/
+BAHRAIN: https://visaforbahrain.com.local/
+SAUDIARABIA: https://visa-saudi-arabia.com.local/
+OMAN: https://oman-evisa.com.local/
+ETHIOPIA: https://goethiopia.net.local/
+TANZANIA: https://e-visatanzania.com.local/
+TURKEY: https://turkishevisas.com.local/
+MYANMAR: https://gomyanmar.online.local/
+EE: "https://e-visa-express.com.local"
+PASSPORTA: https://passporta.com.local/
+AUSTRIAVIGNETTE: https://vignetteoesterreich.eu.local/
+CZECHVIGNETTE: https://vignetteczech.eu.local/
+SWITZERLANDVIGNETTE: https://switzerlandvignettes.com.local/
+SLOVENIAVIGNETTE: https://vignetteslovenia.eu.local/
+SLOVAKIAVIGNETTE: https://slovakiavignette.eu.local/
+BULGARIAVIGNETTE: https://bulgariavignette.eu.local/
+HUNGARYVIGNETTE: https://vignettehungary.eu.local/
+ROMANIAVIGNETTE: https://vignetteromania.eu.local/

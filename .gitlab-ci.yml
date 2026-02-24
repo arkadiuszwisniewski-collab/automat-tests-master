@@ -1,0 +1,68 @@
+image: mcr.microsoft.com/playwright:v1.42.0-jammy
+
+stages:
+  - test
+  - report
+
+cache: 
+  paths:
+    - node_modules/
+
+before_script:
+  - npm ci
+  - npx playwright install --with-deps
+  - curl -fsSL https://github.com/allure-framework/allurectl/releases/latest/download/allurectl_linux_amd64 -o allurectl
+  - chmod +x allurectl 
+
+test_allure_slack:
+  stage: test
+  timeout: 2h
+  variables:
+    ALLURE_ENDPOINT: $ALLURE_TESTOPS_URL
+    ALLURE_PROJECT_ID: $ALLURE_ID_PROJECT
+    ALLURE_RESULTS: allure-results
+    TEST_FAILED: 0
+  script:
+    - npm install
+    - echo "Running tests with allure project id:" $ALLURE_ID_PROJECT
+    - bash -c "$TEST_COMMAND" || TEST_FAILED=1
+    - ls -la allure-results/
+
+    #przeniesienie raportu z testów do allure     
+    - ./allurectl upload --endpoint $ALLURE_ENDPOINT --project-id $ALLURE_ID_PROJECT --token $ALLURE_TOKEN allure-results/
+    - apt-get update && apt-get install -y jq
+    - |
+      RESPONSE=$(curl -s -X GET "$ALLURE_ENDPOINT/api/rs/launch/latest?projectId=$ALLURE_ID_PROJECT" \
+      -H "Authorization: Api-Token $ALLURE_TOKEN")
+      echo "Allure response: $RESPONSE"
+    - |
+      LAUNCH_ID=$(curl -s -X GET "$ALLURE_ENDPOINT/api/rs/launch?projectId=$ALLURE_ID_PROJECT" \
+        -H "Authorization: Api-Token $ALLURE_TOKEN" | jq -r '.content[0].id')
+
+      if [ -z "$LAUNCH_ID" ] || [ "$LAUNCH_ID" == "null" ]; then
+        echo "❌ Nie udało się pobrać launch_id"
+        exit 1
+      fi
+
+      LAUNCH_URL="$ALLURE_TESTOPS_URL/launch/$LAUNCH_ID"
+    #wysłanie na slacka odpowiedniej wiadomości w zależności od powodzenia testów
+    - |
+      if [ "$TEST_FAILED" == 0 ]; then
+        MESSAGE="✅ [$PROJECT_NAME] Testy zakończone sukcesem :party_parrot: \nRaport Allure: $LAUNCH_URL"
+      else
+        MESSAGE="❌ [$PROJECT_NAME] Testy nie przeszły w projekcie 😭 \nRaport Allure: $LAUNCH_URL"
+      fi
+      curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"$MESSAGE\"}" $SLACK_WEBHOOK
+  after_script:
+    - |
+      if [ "$CI_JOB_STATUS" == "failed" ]; then
+        FALLBACK_MESSAGE="⚠️ [$PROJECT_NAME] Testy nie ukończyły się prawidłowo (timeout/krytyczny błąd) i raport Allure mógł nie zostać wygenerowany 😭"
+        curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"$FALLBACK_MESSAGE\"}" $SLACK_WEBHOOK
+      fi    
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "trigger"'  
+      when: always
+  artifacts:
+    paths:
+    - allure-results/
+    when: always
